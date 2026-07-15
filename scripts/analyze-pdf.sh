@@ -64,7 +64,7 @@ echo ""
 PER_PAGE=$(( NCHARS / PAGES ))
 if [ "$NFONTS" -eq 0 ] || [ "$PER_PAGE" -lt 50 ]; then
   echo "Warstwa tekstowa: BRAK/śladowa (fontów: $NFONTS, znaków/stronę: $PER_PAGE) — to skan lub 'fake pdf'."
-  echo "Ścieżka OCR: pdftoppm -png -r 300 + tesseract -l pol+eng; layout odtwarzasz z renderu strony."
+  echo "Ścieżka: pdftoppm -png -r 150 + Read na PNG (Claude czyta treść wzrokiem); layout z tego samego renderu."
   echo "VERDICT: SCANNED_PDF"; exit 0
 elif [ "$PER_PAGE" -lt 400 ]; then
   echo "Warstwa tekstowa: uboga ($PER_PAGE znaków/stronę) — obejrzyj render, część treści może być obrazem."

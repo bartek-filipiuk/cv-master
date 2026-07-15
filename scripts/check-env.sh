@@ -40,16 +40,11 @@ check python3    "apt install python3"            "analiza kolorów/obrazów"   
 python3 -c "import PIL" 2>/dev/null \
   && printf "OK       %-12s %s\n" "python3-PIL" "próbkowanie kolorów, obraz->PDF" \
   || { printf "MISSING  %-12s %s  (instalacja: pip install pillow)\n" "python3-PIL" "próbkowanie kolorów, obraz->PDF"; opt_missing="$opt_missing PIL"; }
-check tesseract  "apt install tesseract-ocr tesseract-ocr-pol tesseract-ocr-eng" "OCR skanów/fake-PDF" || opt_missing="$opt_missing tesseract"
 check qpdf       "apt install qpdf"               "odszyfrowywanie PDF"       || opt_missing="$opt_missing qpdf"
 check soffice    "apt install libreoffice"        "konwersja DOCX/ODT -> PDF" || opt_missing="$opt_missing libreoffice"
 check curl       "apt install curl"               "pobieranie danych z linków"|| opt_missing="$opt_missing curl"
 
-if command -v tesseract >/dev/null 2>&1; then
-  langs=$(tesseract --list-langs 2>/dev/null | tail -n +2 | tr '\n' ' ')
-  echo "         tesseract langs: $langs"
-  case "$langs" in *pol*) ;; *) echo "UWAGA: brak języka 'pol' dla tesseract (apt install tesseract-ocr-pol)";; esac
-fi
+# skany/"fake pdf": treść czyta Claude z renderu strony (vision) — zero zewnętrznego OCR
 
 # internet (Google Fonts) — informacyjnie
 gf_code=$(curl -s -m 5 -o /dev/null -w "%{http_code}" "https://fonts.googleapis.com/css2?family=Lato" 2>/dev/null || echo 000)

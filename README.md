@@ -11,8 +11,9 @@ czasem będący zwykłym skanem. Zmiana numeru telefonu = godzina walki albo abo
 ## Co robi
 
 1. **Sprawdza środowisko** — czego brakuje, dostajesz gotowe komendy instalacji, nie kryptyczne błędy.
-2. **Robi triage wsadu** — automatyczny werdykt: `TEXT_PDF` / `SCANNED_PDF` (skan → ścieżka OCR) /
-   `LOW_TEXT_PDF` / `ENCRYPTED_PDF` / `NOT_A_PDF` (DOCX/obrazek → konwersja).
+2. **Robi triage wsadu** — automatyczny werdykt: `TEXT_PDF` / `SCANNED_PDF` (skan → Claude czyta
+   render strony własnym vision, zero zewnętrznego OCR) / `LOW_TEXT_PDF` / `ENCRYPTED_PDF` /
+   `NOT_A_PDF` (DOCX/obrazek → konwersja).
 3. **Ekstrahuje wszystko** — tekst, zdjęcie (oryginalny JPEG, bez rekompresji), kolor przewodni
    (próbkowanie pikseli), fonty, klikalne linki.
 4. **Sugeruje, nie nadpisuje** — literówki, słabe sformułowania, infantylny e-mail, martwe linki,
@@ -34,9 +35,9 @@ czasem będący zwykłym skanem. Zmiana numeru telefonu = godzina walki albo abo
 git clone https://github.com/bartek-filipiuk/cv-master ~/.claude/skills/cv-master
 ```
 
-Wymagane: `poppler-utils` + Chrome/Chromium. Opcjonalne: `tesseract-ocr` (skany),
-`qpdf` (szyfrowane), `libreoffice` (DOCX), `python3-pillow` (kolory).
-Pełny audyt: `bash scripts/check-env.sh`.
+Wymagane: `poppler-utils` (ekstrakcja tekstu/zdjęć, wykrywanie skanów, render stron)
++ Chrome/Chromium (silnik HTML→PDF). Opcjonalne: `qpdf` (szyfrowane), `libreoffice` (DOCX),
+`python3-pillow` (kolory). Pełny audyt: `bash scripts/check-env.sh`.
 
 ## Użycie
 
@@ -50,7 +51,8 @@ W Claude Code: `/cv-master` albo po prostu poproś o edycję CV — skill wstaje
 
 ## Odporność (fail-safe by design)
 
-- Skan / „fake PDF" bez warstwy tekstu → wykryty heurystyką (fonty=0, znaki/stronę), OCR albo jasny komunikat czego brakuje.
+- Skan / „fake PDF" bez warstwy tekstu → wykryty heurystyką (fonty=0, znaki/stronę), treść czyta
+  Claude z renderu strony; przepisane z obrazu dane krytyczne (telefon, mail) wracają do usera do potwierdzenia.
 - Niemożliwe żądania („10 stron w 1", płatny font 1:1) → jedno zdanie co realne + propozycja zamiast obietnicy.
 - Font nigdy poniżej 8.5pt — zamiast tego konkretne propozycje cięć treści.
 - Zero fabrykowania kwalifikacji, zero danych wrażliwych (PESEL), zero wysyłania CV na zewnątrz.

@@ -19,8 +19,8 @@ bash scripts/check-env.sh
 
 - Exit 1 (brak narzędzi krytycznych) → pokaż userowi listę MISSING z komendami
   instalacji i **zatrzymaj się** — nie improwizuj bez poppler/Chrome.
-- Brak opcjonalnych → kontynuuj, ale zapamiętaj ograniczenia (np. brak tesseract
-  = skan wymaga instalacji OCR albo przepisania treści przez usera).
+- Brak opcjonalnych → kontynuuj, ale zapamiętaj ograniczenia (np. brak qpdf
+  = zaszyfrowany PDF wymaga instalacji albo odszyfrowanego pliku od usera).
 
 ## Faza 1 — Triage wsadu
 
@@ -35,7 +35,7 @@ Kieruj się linią `VERDICT:`:
 | Werdykt | Co robisz |
 |---|---|
 | `TEXT_PDF` | normalna ścieżka — Faza 2 |
-| `SCANNED_PDF` | "fake pdf": render 300dpi (`pdftoppm -png -r 300`) + OCR `tesseract page.png out -l pol+eng`; brak tesseract → podaj komendę instalacji ALBO poproś usera o wklejenie treści; layout czytasz z renderu strony (Read na PNG) |
+| `SCANNED_PDF` | "fake pdf": render `pdftoppm -png -r 150` + **Read na PNG każdej strony** — treść odczytujesz WZROKIEM (wbudowany vision, żadnego zewnętrznego OCR); drobny/rozmyty tekst → render fragmentu w 300dpi (PIL crop) i Read ponownie; layout czytasz z tego samego renderu. Dane krytyczne przepisane z obrazu (telefon, mail, daty) POKAŻ userowi do potwierdzenia — vision może przekręcić cyfrę |
 | `LOW_TEXT_PDF` | wyciągnij co się da + obejrzyj render każdej strony, brakującą treść odczytaj wizualnie |
 | `ENCRYPTED_PDF` | `qpdf --decrypt`; z hasłem: `--password=...` (poproś usera); brak qpdf → komenda instalacji |
 | `NOT_A_PDF` | DOCX/ODT → `soffice --headless --convert-to pdf --outdir <dir> plik` i wróć do triage; obraz (JPG/PNG) → PIL `Image.open(x).convert("RGB").save("cv.pdf")` i ścieżka jak `SCANNED_PDF` |
